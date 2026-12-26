@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pass Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pass Editor">
+<meta name="theme-color" content="#111315">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACSUlEQVR42u3dwQ2AMAwEwbSAEJ1RKv2FGgCB8HkeWwD25JVIjGXdppTSMAQBLQEtAS0BLaAloCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQL/SPPbflPx9QAMNNNBAAw000EADDTTQQH+8+PTDCjTQQANdc/nJBxXoYqCfAkg9pEAXBn0XQeIBBToE9BUMCd8AdBPQCQENNNBAAw000AIaaAENNNBAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDTTQQAMNNNBAC2igBTTQQAMNNNBAAw000AIaaAENNNBAAw000EADDbSAbgC6248ogbYkoIG2JLMC2pLMCmigzQpooIG2JKCBtiSzAtrFiosVoAU00AIaaKCBBhpooIEGGmgBDbSABhpooIEGGmiggQZaQHuc5HES0JZkVkBbklkBbUlmBTTQZgU00EBbklkBbUlmBbSLFRcrQAtooAU00EADDTTQQAMNNNACGmgBDTTQQAMNNNBAAw20gPbgxuEEGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBlpAAy2ggQYaaKCBBhpooIEW0EALaKCBBhpooIEGGmigBTTQAhpooIEGGmiggQYaaAENtIAGGmiggQYaaKCBBlpAAy2ggQYaaKCBBhpooIEW0EALaKCBBloCWgJaQEtAS0BLQEtAC2gJaAloCWgJaAEtAS0BLQEtAS2gJaAloCWgJaAFtAS0BLQEtICWgJaAloCWgFbLTppatWLKT+F/AAAAAElFTkSuQmCC">
+<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAYAAAA9zQYyAAACSUlEQVR42u3dwQ2AMAwEwbSAEJ1RKv2FGgCB8HkeWwD25JVIjGXdppTSMAQBLQEtAS0BLaAloCWgJaAloAW0BLQEtAS0BLSAloCWgJaAloAW0BLQEtAS0BLQAloCWgJaAloCWkBLQL/SPPbflPx9QAMNNNBAAw000EADDTTQQH+8+PTDCjTQQANdc/nJBxXoYqCfAkg9pEAXBn0XQeIBBToE9BUMCd8AdBPQCQENNNBAAw000AIaaAENNNBAAw000EADDbSABlpAAw000EADDTTQQAMtoIEW0EADDTTQQAMNNNBAC2igBTTQQAMNNNBAAw000AIaaAENNNBAAw000EADDbSAbgC6248ogbYkoIG2JLMC2pLMCmigzQpooIG2JKCBtiSzAtrFiosVoAU00AIaaKCBBhpooIEGGmgBDbSABhpooIEGGmiggQZaQHuc5HES0JZkVkBbklkBbUlmBTTQZgU00EBbklkBbUlmBbSLFRcrQAtooAU00EADDTTQQAMNNNACGmgBDTTQQAMNNNBAAw20gPbgxuEEGmiggQYaaKCBBhpooIEGGmiggQYaaKCBBlpAAy2ggQYaaKCBBhpooIEW0EALaKCBBhpooIEGGmigBTTQAhpooIEGGmiggQYaaAENtIAGGmiggQYaaKCBBlpAAy2ggQYaaKCBBhpooIEW0EALaKCBBloCWgJaQEtAS0BLQEtAC2gJaAloCWgJaAEtAS0BLQEtAS2gJaAloCWgJaAFtAS0BLQEtICWgJaAloCWgFbLTppatWLKT+F/AAAAAElFTkSuQmCC">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #111315; --panel: #1b1e21; --line: #33383d;
+  --text: #eceff1; --dim: #a0a8ae; --accent: #ffb454;
+  --side: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--text);
+  font: 16px/1.45 -apple-system, system-ui, sans-serif;
+}
+header, main, .bar { width: 100%; max-width: 680px; margin: 0 auto; padding-inline: var(--side); }
+header { padding-top: calc(16px + env(safe-area-inset-top)); padding-bottom: 16px; }
+h1 { margin: 0; font-size: 22px; line-height: 1.2; }
+#version { font-size: 13px; font-weight: 500; color: var(--dim); margin-left: 4px; }
+.tagline { margin: 4px 0 0; color: var(--dim); font-size: 14px; }
+main { flex: 1; padding-bottom: 24px; }
+
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+.btn {
+  min-height: 48px; padding: 0 20px; border-radius: 10px; font-weight: 600;
+  background: none; border: 1px solid var(--line);
+}
+.primary { background: var(--accent); border-color: var(--accent); color: #1d1405; }
+.btn:disabled { opacity: .45; cursor: default; }
+:focus-visible, .picker:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* The real input covers the whole box, so a tap always lands on it. */
+.picker {
+  position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--panel);
+}
+.picker input {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0;
+  opacity: 0; cursor: pointer; font-size: 16px;
+}
+.picker > div { flex: 1; min-width: 0; }
+.picker strong, .picker span { display: block; overflow-wrap: anywhere; }
+.picker span { color: var(--dim); font-size: 14px; }
+.picker b { color: var(--accent); font-weight: 600; }
+body:not(.loaded) .picker { flex-direction: column; text-align: center; padding: 48px 20px; border-style: dashed; }
+
+.tabs { display: flex; gap: 24px; margin: 20px 0 8px; border-bottom: 1px solid var(--line); }
+.tabs button { min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--dim); font-weight: 600; }
+.tabs button[aria-selected=true] { color: var(--text); border-color: var(--accent); }
+
+h2 { margin: 24px 0 8px; font-size: 14px; font-weight: 600; color: var(--dim); overflow-wrap: anywhere; }
+.row { padding: 10px 12px 12px; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.row.mod { border-color: var(--accent); background: #2a2318; }
+.row label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.row label i { font-style: normal; font-weight: 400; color: var(--dim); }
+input[type=text], textarea {
+  display: block; width: 100%; min-height: 44px; padding: 9px 12px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--text);
+  font: inherit; /* 16px or larger, or iOS zooms on focus */
+}
+textarea { resize: vertical; }
+.hint { margin: 8px 0 0; font-size: 13px; color: var(--dim); }
+.undo { display: none; max-width: 100%; min-height: 36px; margin-top: 4px; padding: 0; background: none; border: 0; color: var(--accent); font-size: 14px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod .undo { display: block; }
+#raw { height: 56vh; margin-top: 16px; font: 16px/1.45 ui-monospace, Menlo, monospace; white-space: pre; overflow: auto; }
+.actions { display: flex; gap: 12px; margin-top: 12px; }
+
+footer { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
+#count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar small { display: block; color: var(--dim); font-size: 13px; line-height: 1.35; }
+
+#toast {
+  position: fixed; z-index: 9; left: 50%; top: calc(12px + env(safe-area-inset-top));
+  width: max-content; max-width: min(calc(100vw - 32px), 520px); transform: translateX(-50%);
+  padding: 12px 16px; border-radius: 10px; background: var(--text); color: #111315;
+  font-weight: 600; overflow-wrap: anywhere; box-shadow: 0 8px 28px #000a;
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pass Editor <span id="version">v1</span></h1>
+  <p class="tagline">local · nothing leaves your device · <a href="./" style="color:var(--dim)">image editor →</a></p>
+</header>
+
+<main>
+  <div class="picker">
+    <div>
+      <strong id="fileName">Choose a .pkpass file</strong>
+      <span id="fileInfo">Pick it from Files to edit its fields</span>
+    </div>
+    <b id="pickLabel">Open file</b>
+    <input id="file" type="file" accept="*/*" aria-label="Choose a .pkpass file">
+  </div>
+
+  <div id="editor" hidden>
+    <div class="tabs" role="tablist">
+      <button id="tabFields" role="tab" aria-controls="fields" aria-selected="true">Fields</button>
+      <button id="tabRaw" role="tab" aria-controls="rawPane" aria-selected="false">Raw JSON</button>
+    </div>
+    <div id="fields" role="tabpanel" aria-labelledby="tabFields"></div>
+    <div id="rawPane" role="tabpanel" aria-labelledby="tabRaw" hidden>
+      <textarea id="raw" aria-label="pass.json" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <div class="actions">
+        <button id="apply" class="btn primary">Apply</button>
+        <button id="discard" class="btn">Discard changes</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer id="footer" hidden>
+  <div class="bar">
+    <div><span id="count" aria-live="polite">0 edits</span><small>Exports unsigned. Wallet needs it re-signed.</small></div>
+    <button id="export" class="btn primary">Export</button>
+  </div>
+</footer>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+
+/* ---------- toast ---------- */
+let toastTimer;
+function toast(msg, ms = 5000) {
+  $('toast').textContent = msg;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, ms);
+}
+
+/* ---------- zip ---------- */
+class PassError extends Error {}
+const badZip = why => new PassError(`Bad zip: this isn't a readable .pkpass (${why})`);
+
+const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
+  for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
+  return n;
+});
+function crc32(bytes) {
+  let c = -1;
+  for (const b of bytes) c = CRC_TABLE[(c ^ b) & 255] ^ (c >>> 8);
+  return ~c >>> 0;
+}
+
+// Small synchronous inflate. Being synchronous matters on export too: iOS only
+// allows navigator.share() while the tap that triggered it is still active.
+function inflate(src, size) {
+  const out = new Uint8Array(size);
+  let ip = 0, op = 0, buf = 0, cnt = 0;
+  const bits = n => {
+    while (cnt < n) {
+      if (ip >= src.length) throw badZip('truncated data');
+      buf |= src[ip++] << cnt; cnt += 8;
+    }
+    const v = buf & ((1 << n) - 1);
+    buf >>>= n; cnt -= n;
+    return v;
+  };
+  const put = b => {
+    if (op >= size) throw badZip('size mismatch');
+    out[op++] = b;
+  };
+  const table = lens => {
+    const count = new Uint16Array(16), offs = new Uint16Array(16), syms = [];
+    for (const l of lens) count[l]++;
+    count[0] = 0;
+    for (let i = 1; i < 16; i++) offs[i] = offs[i - 1] + count[i - 1];
+    lens.forEach((l, s) => { if (l) syms[offs[l]++] = s; });
+    return { count, syms };
+  };
+  const decode = t => {
+    let code = 0, first = 0, index = 0;
+    for (let len = 1; len < 16; len++) {
+      code |= bits(1);
+      const c = t.count[len];
+      if (code - c < first) return t.syms[index + code - first];
+      index += c; first = (first + c) << 1; code <<= 1;
+    }
+    throw badZip('corrupt data');
+  };
+  const LBASE = [3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258];
+  const LEXT = [0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0];
+  const DBASE = [1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577];
+  const DEXT = [0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+  const ORDER = [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];
+
+  let last;
+  do {
+    last = bits(1);
+    const type = bits(2);
+    if (type === 3) throw badZip('corrupt data');
+    if (type === 0) {
+      buf = cnt = 0;
+      if (ip + 4 > src.length) throw badZip('truncated data');
+      const len = src[ip] | src[ip + 1] << 8;
+      ip += 4;
+      if (ip + len > src.length) throw badZip('truncated data');
+      for (let i = 0; i < len; i++) put(src[ip++]);
+      continue;
+    }
+    let lit, dist;
+    if (type === 1) {
+      lit = table(Array.from({ length: 288 }, (_, i) => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8));
+      dist = table(Array(30).fill(5));
+    } else {
+      const nlit = bits(5) + 257, ndist = bits(5) + 1, ncode = bits(4) + 4;
+      const cl = Array(19).fill(0);
+      for (let i = 0; i < ncode; i++) cl[ORDER[i]] = bits(3);
+      const ct = table(cl), lens = [];
+      while (lens.length < nlit + ndist) {
+        const s = decode(ct);
+        if (s < 16) { lens.push(s); continue; }
+        if (s === 16 && !lens.length) throw badZip('corrupt data');
+        const v = s === 16 ? lens[lens.length - 1] : 0;
+        let n = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7);
+        while (n--) lens.push(v);
+      }
+      lit = table(lens.slice(0, nlit));
+      dist = table(lens.slice(nlit, nlit + ndist));
+    }
+    for (;;) {
+      const s = decode(lit);
+      if (s < 256) { put(s); continue; }
+      if (s === 256) break;
+      if (!(s - 257 in LBASE)) throw badZip('corrupt data');
+      let len = LBASE[s - 257] + bits(LEXT[s - 257]);
+      const d = decode(dist);
+      if (!(d in DBASE)) throw badZip('corrupt data');
+      const back = DBASE[d] + bits(DEXT[d]);
+      if (back > op) throw badZip('corrupt data');
+      while (len--) put(out[op - back]);
+    }
+  } while (!last);
+  if (op !== size) throw badZip('size mismatch');
+  return out;
+}
+
+// Entries keep their compressed bytes, so images are copied through verbatim.
+function readZip(bytes) {
+  const dv = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let end = bytes.length - 22;
+  const stop = Math.max(0, end - 65535);
+  while (end >= stop && dv.getUint32(end, true) !== 0x06054b50) end--;
+  if (end < stop) throw badZip('no zip directory');
+  const total = dv.getUint16(end + 10, true);
+  const base = end - dv.getUint32(end + 12, true) - dv.getUint32(end + 16, true);
+  let p = base + dv.getUint32(end + 16, true);
+  if (base < 0) throw badZip('damaged directory');
+  const entries = [];
+  for (let i = 0; i < total; i++) {
+    if (p + 46 > end || dv.getUint32(p, true) !== 0x02014b50) throw badZip('damaged directory');
+    const u16 = o => dv.getUint16(p + o, true), u32 = o => dv.getUint32(p + o, true);
+    const nameBytes = bytes.slice(p + 46, p + 46 + u16(28));
+    const local = base + u32(42);
+    if (local + 30 > end || dv.getUint32(local, true) !== 0x04034b50) throw badZip('damaged entry');
+    const start = local + 30 + dv.getUint16(local + 26, true) + dv.getUint16(local + 28, true);
+    if (start + u32(20) > end) throw badZip('truncated entry');
+    entries.push({
+      name: new TextDecoder().decode(nameBytes), nameBytes,
+      flags: u16(8), method: u16(10), time: u16(12), date: u16(14),
+      crc: u32(16), size: u32(24), attrs: u32(38),
+      data: bytes.subarray(start, start + u32(20)),
+    });
+    p += 46 + u16(28) + u16(30) + u16(32);
+  }
+  return entries;
+}
+
+function unpack(e) {
+  if (e.flags & 1) throw badZip('encrypted');
+  if (e.method !== 0 && e.method !== 8) throw badZip('unsupported compression');
+  if (e.size > 2e7) throw badZip('pass.json is too large');
+  const out = e.method ? inflate(e.data, e.size) : e.data;
+  if (crc32(out) !== e.crc) throw badZip('checksum mismatch');
+  return out;
+}
+
+function storedEntry(name, data) {
+  const d = new Date();
+  return {
+    name, nameBytes: new TextEncoder().encode(name), flags: 0x800, method: 0,
+    time: d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1,
+    date: (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate(),
+    crc: crc32(data), size: data.length, attrs: 0, data,
+  };
+}
+
+function writeZip(entries) {
+  const parts = [], dir = [];
+  let offset = 0, dirSize = 0;
+  for (const e of entries) {
+    // Shared by local and central headers: version needed .. extra length.
+    const common = new DataView(new ArrayBuffer(26));
+    common.setUint16(0, 20, true);
+    common.setUint16(2, e.flags & ~8, true); // sizes are in the header, not a trailing descriptor
+    common.setUint16(4, e.method, true);
+    common.setUint16(6, e.time, true);
+    common.setUint16(8, e.date, true);
+    common.setUint32(10, e.crc, true);
+    common.setUint32(14, e.data.length, true);
+    common.setUint32(18, e.size, true);
+    common.setUint16(22, e.nameBytes.length, true);
+    parts.push(Uint8Array.of(0x50, 0x4b, 3, 4), common.buffer, e.nameBytes, e.data);
+    const tail = new DataView(new ArrayBuffer(14));
+    tail.setUint32(6, e.attrs, true);
+    tail.setUint32(10, offset, true);
+    dir.push(Uint8Array.of(0x50, 0x4b, 1, 2, 20, 0), common.buffer, tail.buffer, e.nameBytes);
+    offset += 30 + e.nameBytes.length + e.data.length;
+    dirSize += 46 + e.nameBytes.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true);
+  end.setUint16(8, entries.length, true);
+  end.setUint16(10, entries.length, true);
+  end.setUint32(12, dirSize, true);
+  end.setUint32(16, offset, true);
+  return [...parts, ...dir, end.buffer];
+}
+
+/* ---------- pass model ---------- */
+// doc: the JSON as loaded or last applied from the Raw tab.
+// edits: JSON path -> new text, layered on top of doc until export.
+let pass = null; // { name, entries, original, originalValues, doc, fields, edits, otherChanges }
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const isObj = o => o !== null && typeof o === 'object';
+const show = v => String(v).replace(/\r\n?/g, '\n'); // text controls normalise newlines
+
+function parsePass(text) {
+  let doc;
+  try { doc = JSON.parse(text); }
+  catch (e) {
+    const curly = /[\u201c\u201d]/.test(text) ? ' Check for curly quotes: iOS may have replaced straight ones.' : '';
+    throw new PassError(`Invalid JSON: ${e.message}.${curly}`);
+  }
+  if (!isObj(doc) || Array.isArray(doc)) throw new PassError('Invalid JSON: pass.json must be an object');
+  return doc;
+}
+
+function findFields(doc) {
+  const found = [];
+  (function walk(node, path, id) {
+    if (!isObj(node)) return;
+    if (!Array.isArray(node) && 'value' in node && !isObj(node.value) && ('label' in node || 'key' in node)) {
+      found.push({ path: [...path, 'value'], id: JSON.stringify(id), node });
+    }
+    for (const k of Object.keys(node)) {
+      const child = node[k];
+      // Identify array items by "key" when unique, so inserting one doesn't mark the rest as edited.
+      const byKey = Array.isArray(node) && isObj(child) && typeof child.key === 'string'
+        && node.filter(x => isObj(x) && x.key === child.key).length === 1;
+      walk(child, [...path, k], [...id, byKey ? 'key:' + child.key : k]);
+    }
+  })(doc, [], []);
+  return found;
+}
+
+function setAt(doc, path, value) {
+  const parent = path.slice(0, -1).reduce((o, k) => o[k], doc);
+  parent[path[path.length - 1]] = value;
+}
+
+// Keep numbers and booleans typed when the new text still reads as one.
+function coerce(text, was) {
+  if (typeof was === 'number' && /^-?(0|[1-9]\d*)(\.\d+)?$/.test(text)) return Number(text);
+  if (typeof was === 'boolean' && /^(true|false)$/.test(text)) return text === 'true';
+  return text;
+}
+
+function editedDoc() {
+  const out = clone(pass.doc);
+  for (const f of pass.fields) {
+    if (pass.edits.has(f.id)) setAt(out, f.path, coerce(pass.edits.get(f.id), f.node.value));
+  }
+  return out;
+}
+
+const currentText = f => pass.edits.has(f.id) ? pass.edits.get(f.id) : show(f.node.value);
+const isModified = f => !pass.originalValues.has(f.id) || currentText(f) !== show(pass.originalValues.get(f.id));
+
+function setDoc(doc) {
+  pass.doc = doc;
+  pass.edits = new Map();
+  pass.fields = findFields(doc);
+  // Anything the Raw tab changed besides field values.
+  const rest = clone(doc);
+  for (const f of pass.fields) {
+    if (pass.originalValues.has(f.id)) setAt(rest, f.path, pass.originalValues.get(f.id));
+  }
+  pass.otherChanges = JSON.stringify(rest) !== JSON.stringify(pass.original);
+  renderFields();
+  renderRaw();
+  renderCount();
+}
+
+/* ---------- rendering ---------- */
+function el(tag, props = {}, ...kids) {
+  const n = Object.assign(document.createElement(tag), props);
+  n.append(...kids);
+  return n;
+}
+
+function renderCount() {
+  const n = pass.fields.filter(isModified).length;
+  $('count').textContent = `${n} edit${n === 1 ? '' : 's'}${pass.otherChanges ? ' + raw changes' : ''}`;
+}
+
+function renderFields() {
+  const box = $('fields');
+  box.replaceChildren();
+  let group;
+  pass.fields.forEach((f, i) => {
+    const where = f.path.slice(0, -1).filter((k, j, a) => !(j === a.length - 1 && /^\d+$/.test(k))).join(' › ');
+    if (where !== group) box.append(el('h2', { textContent: group = where }));
+
+    const { label, key, value } = f.node;
+    const text = show(value), long = text.includes('\n') || text.length > 80;
+    // A single-line input would silently strip newlines from back-of-pass text.
+    const input = el(long ? 'textarea' : 'input', { id: 'f' + i, value: text, autocomplete: 'off', spellcheck: false });
+    if (long) input.rows = Math.min(8, text.split('\n').length + 1); else input.type = 'text';
+    input.setAttribute('autocapitalize', 'off');
+    input.setAttribute('autocorrect', 'off');
+
+    const undo = el('button', { type: 'button', className: 'undo' });
+    const title = el('label', { htmlFor: input.id }, String(label || key || 'Untitled'));
+    if (label && key) title.append(el('i', { textContent: key }));
+    const row = el('div', { className: 'row' }, title, input, undo);
+    if ('attributedValue' in f.node) {
+      row.append(el('p', { className: 'hint', textContent: 'This field also has an attributedValue, which Wallet shows instead. Edit it in Raw JSON.' }));
+    }
+
+    const refresh = () => row.classList.toggle('mod', isModified(f));
+    input.addEventListener('input', () => {
+      if (input.value === text) pass.edits.delete(f.id); else pass.edits.set(f.id, input.value);
+      refresh();
+      renderCount();
+    });
+    if (pass.originalValues.has(f.id)) {
+      const was = show(pass.originalValues.get(f.id));
+      undo.textContent = `Undo (was ${was || 'empty'})`;
+      undo.addEventListener('click', () => { input.value = was; input.dispatchEvent(new Event('input')); });
+    } else undo.hidden = true;
+    refresh();
+    box.append(row);
+  });
+  if (!pass.fields.length) box.append(el('p', { className: 'hint', textContent: 'No labelled fields in this pass. Use Raw JSON to edit it.' }));
+}
+
+let rawShown = '';
+const rawDirty = () => $('raw').value !== rawShown;
+function renderRaw() {
+  $('raw').value = JSON.stringify(editedDoc(), null, 2);
+  rawShown = $('raw').value;
+}
+
+function selectTab(raw) {
+  if (!raw && rawDirty()) return toast('Raw JSON has unapplied changes. Apply or discard them first.');
+  if (raw && $('rawPane').hidden) renderRaw();
+  $('fields').hidden = raw;
+  $('rawPane').hidden = !raw;
+  $('tabFields').setAttribute('aria-selected', !raw);
+  $('tabRaw').setAttribute('aria-selected', raw);
+}
+$('tabFields').onclick = () => selectTab(false);
+$('tabRaw').onclick = () => selectTab(true);
+$('discard').onclick = renderRaw;
+$('apply').onclick = () => {
+  try {
+    setDoc(parsePass($('raw').value));
+    toast('Raw JSON applied', 2500);
+  } catch (e) { toast(e.message, 8000); }
+};
+
+/* ---------- loading ---------- */
+function openPass(name, bytes) {
+  const entries = readZip(bytes);
+  const entry = entries.find(e => e.name === 'pass.json');
+  if (!entry) throw new PassError('No pass.json at the top level of this zip');
+  const original = parsePass(new TextDecoder().decode(unpack(entry)));
+  // Nothing above touched the current pass, so a failed load leaves it intact.
+  pass = {
+    name: name.replace(/\.zip$/i, '').replace(/\.pkpass$/i, '') + '.pkpass',
+    entries, original,
+    originalValues: new Map(findFields(original).map(f => [f.id, f.node.value])),
+  };
+  setDoc(clone(original));
+  selectTab(false);
+  document.body.classList.add('loaded');
+  $('editor').hidden = $('footer').hidden = false;
+  $('fileName').textContent = pass.name;
+  $('fileInfo').textContent = [original.organizationName, `${entries.length} files`].filter(Boolean).join(' · ');
+  $('pickLabel').textContent = 'Change';
+}
+
+/* iOS can swallow change/input, so after a tap we also look at input.files on
+   focus, on visibilitychange, and on a slow timer until something turns up. */
+const picker = $('file');
+const EMPTY = 'Picker returned no file — tap and try again';
+let busy = false, waiting = false, waitTimer, emptyTimer;
+
+function stopWaiting() {
+  waiting = false;
+  clearInterval(waitTimer);
+  clearTimeout(emptyTimer);
+}
+
+async function takeFile() {
+  const file = picker.files && picker.files[0];
+  if (busy || !file) return;
+  busy = true;
+  stopWaiting();
+  try {
+    let buf;
+    try { buf = await file.arrayBuffer(); }
+    catch (e) { throw new PassError("Couldn't read that file. If it's in iCloud Drive, move it to On My iPhone and try again."); }
+    if (!buf.byteLength) throw new PassError('That file is empty. If it came from iCloud Drive, download it first.');
+    openPass(file.name, new Uint8Array(buf));
+    toast(`Loaded ${pass.name}`, 2000);
+  } catch (e) {
+    toast(e instanceof PassError ? e.message : `Couldn't open that file: ${e.message}`, 8000);
+  } finally {
+    picker.value = ''; // also after a failure, so the same file can be picked again
+    busy = false;
+  }
+}
+
+function onPickerEvent() {
+  if (busy) return; // input and change both fire for one pick
+  if (picker.files && picker.files.length) takeFile();
+  else { stopWaiting(); toast(EMPTY); }
+}
+picker.addEventListener('input', onPickerEvent);
+picker.addEventListener('change', onPickerEvent);
+picker.addEventListener('cancel', onPickerEvent);
+picker.addEventListener('click', () => {
+  stopWaiting();
+  waiting = true;
+  waitTimer = setInterval(takeFile, 500);
+});
+
+function onReturn() {
+  if (!waiting || document.visibilityState === 'hidden') return;
+  takeFile();
+  // Files can attach a moment after focus returns; only then call it empty.
+  clearTimeout(emptyTimer);
+  if (waiting) emptyTimer = setTimeout(() => { if (waiting) { stopWaiting(); toast(EMPTY); } }, 2500);
+}
+window.addEventListener('focus', onReturn);
+window.addEventListener('pageshow', onReturn);
+document.addEventListener('visibilitychange', onReturn);
+
+/* ---------- export ---------- */
+function download(parts) {
+  // Generic type here: Safari may hand the pkpass type to Wallet instead of saving it.
+  const url = URL.createObjectURL(new Blob(parts, { type: 'application/octet-stream' }));
+  const a = el('a', { href: url, download: pass.name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  toast(`Saved ${pass.name} (unsigned)`);
+}
+
+$('export').onclick = async () => {
+  if (rawDirty()) return toast('Raw JSON has unapplied changes. Apply or discard them first.');
+  try {
+    const json = new TextEncoder().encode(JSON.stringify(editedDoc(), null, 2));
+    const dropped = ['pass.json', 'signature', 'manifest.json'];
+    const parts = writeZip([storedEntry('pass.json', json), ...pass.entries.filter(e => !dropped.includes(e.name))]);
+    const file = new File(parts, pass.name, { type: 'application/vnd.apple.pkpass' });
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return toast(`Shared ${pass.name} (unsigned)`);
+      } catch (e) {
+        if (e.name === 'AbortError') return; // closed the share sheet
+      }
+    }
+    download(parts);
+  } catch (e) { toast(`Export failed: ${e.message}`, 8000); }
+};
+</script>
+</body>
+</html>

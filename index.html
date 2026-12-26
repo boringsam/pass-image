@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0e0f13">
+<meta name="apple-mobile-web-app-title" content="Pass Image">
+<link rel="apple-touch-icon" href="">
+<title>Pass Image Editor</title>
+<style>
+:root{--bg:#0e0f13;--card:#171a21;--line:#272b36;--acc:#ffb340;--tx:#e8eaf0;--dim:#8b90a0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);
+  font:15px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:baseline;gap:10px}
+header a{color:var(--dim)}
+h1{font-size:17px;margin:0;font-weight:700}
+.sub{font-size:12px;color:var(--dim)}
+main{max-width:760px;margin:0 auto;padding:12px 12px 220px}
+#drop{border:2px dashed var(--line);border-radius:16px;padding:70px 20px;text-align:center;cursor:pointer}
+#drop .big{font-size:42px}
+#drop p{margin:10px 0 4px;font-size:16px}
+#drop small{color:var(--dim)}
+#toolbar{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+#toolbar button,#footer button,#panel button{
+  background:var(--card);color:var(--tx);border:1px solid var(--line);border-radius:10px;
+  padding:9px 14px;font-size:14px;font-family:inherit;cursor:pointer}
+#toolbar button.on{background:var(--acc);color:#14100a;border-color:var(--acc);font-weight:700}
+#hint{font-size:12.5px;color:var(--dim);margin:0 0 10px}
+#stage{position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#view{display:block;width:100%;border-radius:12px;background:#000}
+.pin{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;touch-action:none;cursor:grab}
+.pin.sel{outline:2px dashed var(--acc);outline-offset:3px}
+.boxrect{position:absolute;border:2px dashed var(--acc);background:rgba(255,179,64,.12);pointer-events:none}
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);
+  border-top:1px solid var(--line);padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+#panel .row{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+#panel input[type=text]{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;color:var(--tx);padding:10px 12px;font-size:16px;font-family:inherit}
+#panel select,#panel input[type=color]{background:var(--bg);border:1px solid var(--line);
+  border-radius:10px;color:var(--tx);padding:8px;font-family:inherit;font-size:14px}
+#panel input[type=range]{flex:1;accent-color:var(--acc)}
+.lbl{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+#panel .primary{background:var(--acc);color:#14100a;border-color:var(--acc);font-weight:700}
+#footer{display:flex;gap:8px;margin-top:10px}
+#footer .primary{background:var(--acc);color:#14100a;border-color:var(--acc);font-weight:700;flex:1}
+#toast{position:fixed;left:50%;bottom:190px;transform:translateX(-50%) translateY(20px);
+  background:#2a2e3a;border:1px solid var(--line);color:var(--tx);border-radius:12px;
+  padding:10px 16px;font-size:13.5px;opacity:0;pointer-events:none;transition:.25s;z-index:9;
+  max-width:88vw;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>Pass Image Editor</h1><span class="sub">local · nothing leaves your device · v1</span>
+<a class="sub" href="pkpass.html" style="margin-left:auto;text-decoration:none">pkpass editor →</a></header>
+<main>
+  <div id="drop">
+    <div class="big">🎫</div>
+    <p>Tap to choose a screenshot or photo</p>
+    <small>a boarding pass image — the seat &amp; group are what we edit</small>
+  </div>
+  <div id="editor" hidden>
+    <div id="toolbar">
+      <button id="toolBox" class="on">▭ Replace text</button>
+      <button id="toolText">T Add text</button>
+      <button id="undoBtn">↩ Undo</button>
+    </div>
+    <p id="hint">Drag a box over the old text (e.g. the seat number), then type the new one.</p>
+    <div id="stage"><canvas id="view"></canvas></div>
+    <div id="footer">
+      <button id="exportBtn" class="primary">Export PNG</button>
+      <button id="newBtn">New image</button>
+    </div>
+  </div>
+</main>
+
+<div id="panel" hidden>
+  <div id="boxPanel" hidden>
+    <div class="row">
+      <span class="lbl">Replace with</span>
+      <input type="text" id="boxText" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="row">
+      <button id="boxReplace" class="primary">Replace</button>
+      <button id="boxCancel">Cancel</button>
+    </div>
+  </div>
+  <div id="pinPanel" hidden>
+    <div class="row">
+      <input type="text" id="pinText" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button id="pinDelete">🗑</button>
+    </div>
+    <div class="row">
+      <select id="pinFont">
+        <option value="helv">Helvetica</option>
+        <option value="narrow">Condensed</option>
+        <option value="black">Heavy</option>
+        <option value="mono">Mono</option>
+      </select>
+      <input type="color" id="pinColor">
+      <label style="display:flex;align-items:center;gap:4px"><input type="checkbox" id="pinBold" style="accent-color:var(--acc)"> <span class="lbl">Bold</span></label>
+    </div>
+    <div class="row">
+      <span class="lbl">Size</span><input type="range" id="pinSize" min="8" max="400">
+      <span class="lbl">Space</span><input type="range" id="pinSpacing" min="0" max="40" style="max-width:110px">
+    </div>
+    <div class="row"><button id="pinDone" class="primary">Done</button></div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" accept="*/*" hidden>
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const FONTS={
+  helv:'-apple-system,"Helvetica Neue",Arial,sans-serif',
+  narrow:'"Arial Narrow","Helvetica Neue",sans-serif',
+  black:'"Arial Black","Helvetica Neue",sans-serif',
+  mono:'"SF Mono",Menlo,monospace'
+};
+let img=null,W=0,H=0,scale=1,fullData=null;
+let pins=[],erases=[],hist=[],selPin=null,boxSel=null,tool='box';
+let stageDrag=null;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2600);}
+
+/* ---------- loading ---------- */
+function loadFile(f){
+  if(!f){toast('Picker returned no file — tap and try again');return;}
+  const url=URL.createObjectURL(f);
+  const im=new Image();
+  im.onload=()=>{
+    img=im;W=im.naturalWidth;H=im.naturalHeight;
+    const sc=document.createElement('canvas');sc.width=W;sc.height=H;
+    sc.getContext('2d').drawImage(im,0,0);
+    try{fullData=sc.getContext('2d').getImageData(0,0,W,H);}catch(e){fullData=null;}
+    pins=[];erases=[];hist=[];selPin=null;boxSel=null;
+    $('#drop').hidden=true;$('#editor').hidden=false;
+    $('#fileInput').value='';
+    layout();showPanel(null);render();
+    toast('Loaded '+W+'×'+H);
+  };
+  im.onerror=()=>toast('Could not read that image');
+  im.src=url;
+}
+$('#drop').addEventListener('click',()=>$('#fileInput').click());
+$('#fileInput').addEventListener('change',e=>loadFile(e.target.files&&e.target.files[0]));
+$('#fileInput').addEventListener('input',e=>loadFile(e.target.files&&e.target.files[0]));
+function pollInput(){const f=$('#fileInput').files&&$('#fileInput').files[0];if(f)loadFile(f);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pollInput();});
+window.addEventListener('focus',pollInput);
+window.addEventListener('error',e=>toast('Error: '+(e.message||'unknown')));
+window.addEventListener('unhandledrejection',e=>toast('Error: '+((e.reason&&e.reason.message)||e.reason||'unknown')));
+
+/* ---------- layout & render ---------- */
+function layout(){
+  const cw=$('#stage').clientWidth||window.innerWidth-24;
+  scale=cw/W;if(scale>3)scale=3;
+  const v=$('#view');v.width=Math.round(W*scale);v.height=Math.round(H*scale);
+  v.getContext('2d').drawImage(img,0,0,v.width,v.height);
+}
+function render(){
+  $('#stage').querySelectorAll('.pin,.boxrect').forEach(n=>n.remove());
+  const st=$('#stage');
+  for(const b of erases){
+    const d=document.createElement('div');d.className='boxrect';d.style.opacity='.28';
+    d.style.left=(b.x*scale)+'px';d.style.top=(b.y*scale)+'px';
+    d.style.width=(b.w*scale)+'px';d.style.height=(b.h*scale)+'px';st.appendChild(d);
+  }
+  for(const p of pins){
+    const d=document.createElement('div');d.className='pin'+(p===selPin?' sel':'');
+    d.textContent=p.text||' ';
+    d.style.left=(p.x*scale)+'px';d.style.top=(p.y*scale)+'px';
+    d.style.font=(p.weight?'700 ':'')+Math.max(6,p.size*scale)+'px '+(FONTS[p.family]||FONTS.helv);
+    d.style.color=p.color;
+    if(p.spacing)d.style.letterSpacing=(p.spacing*scale)+'px';
+    attachPin(d,p);st.appendChild(d);
+  }
+}
+function attachPin(el,p){
+  el.addEventListener('pointerdown',e=>{
+    e.stopPropagation();e.preventDefault();
+    try{el.setPointerCapture(e.pointerId);}catch(_){}
+    const sx=e.clientX,sy=e.clientY,ox=p.x,oy=p.y;let moved=false;
+    const mv=ev=>{
+      const dx=ev.clientX-sx,dy=ev.clientY-sy;
+      if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
+      p.x=ox+dx/scale;p.y=oy+dy/scale;
+      el.style.left=(p.x*scale)+'px';el.style.top=(p.y*scale)+'px';
+    };
+    const up=ev=>{
+      el.removeEventListener('pointermove',mv);el.removeEventListener('pointerup',up);
+      el.removeEventListener('pointercancel',up);
+      if(moved)snap();else{selPin=p;showPanel('pin');}
+      render();
+    };
+    el.addEventListener('pointermove',mv);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  });
+}
+
+/* ---------- stage interactions ---------- */
+const stage=$('#stage');
+stage.addEventListener('pointerdown',e=>{
+  if(e.target!==$('#view'))return;
+  const r=stage.getBoundingClientRect();
+  const ix=(e.clientX-r.left)/scale,iy=(e.clientY-r.top)/scale;
+  if(tool==='text'){
+    snap();
+    const p={x:ix,y:iy,text:'TEXT',size:Math.max(14,Math.round(H*0.03)),color:'#ffffff',
+      family:'helv',weight:700,spacing:0};
+    pins.push(p);selPin=p;showPanel('pin');render();syncPinPanel();
+    return;
+  }
+  try{stage.setPointerCapture(e.pointerId);}catch(_){}
+  stageDrag={x0:ix,y0:iy,rect:null};
+});
+stage.addEventListener('pointermove',e=>{
+  if(!stageDrag)return;
+  const r=stage.getBoundingClientRect();
+  const ix=(e.clientX-r.left)/scale,iy=(e.clientY-r.top)/scale;
+  let b=normBox(stageDrag.x0,stageDrag.y0,ix,iy);
+  if(!stageDrag.rect){
+    stageDrag.rect=document.createElement('div');stageDrag.rect.className='boxrect';
+    stage.appendChild(stageDrag.rect);
+  }
+  stageDrag.rect.style.left=(b.x*scale)+'px';stageDrag.rect.style.top=(b.y*scale)+'px';
+  stageDrag.rect.style.width=(b.w*scale)+'px';stageDrag.rect.style.height=(b.h*scale)+'px';
+});
+function endStageDrag(e){
+  if(!stageDrag)return;
+  const r=stage.getBoundingClientRect();
+  const ix=(e.clientX-r.left)/scale,iy=(e.clientY-r.top)/scale;
+  const b=normBox(stageDrag.x0,stageDrag.y0,ix,iy);
+  if(stageDrag.rect)stageDrag.rect.remove();
+  stageDrag=null;
+  if(b.w>10&&b.h>6){
+    const s=sampleBox(b);b.fg=s.fg;b.bg=s.bg;
+    boxSel=b;selPin=null;showPanel('box');$('#boxText').value='';
+    setTimeout(()=>$('#boxText').focus(),80);
+  }else if(tool==='box'){selPin=null;showPanel(null);render();}
+}
+stage.addEventListener('pointerup',endStageDrag);
+stage.addEventListener('pointercancel',endStageDrag);
+function normBox(x0,y0,x1,y1){
+  const x=Math.max(0,Math.min(Math.min(x0,x1),W)),y=Math.max(0,Math.min(Math.min(y0,y1),H));
+  const x2=Math.min(W,Math.max(x0,x1)),y2=Math.min(H,Math.max(y0,y1));
+  return{x,y,w:x2-x,h:y2-y};
+}
+
+/* ---------- color sampling ---------- */
+function px(d,x,y){
+  x=Math.max(0,Math.min(W-1,x));y=Math.max(0,Math.min(H-1,y));
+  const i=(y*W+x)*4;return[d[i],d[i+1],d[i+2]];
+}
+function lum(c){return .299*c[0]+.587*c[1]+.114*c[2];}
+function sampleBox(b){
+  if(!fullData)return{fg:'#ffffff',bg:'#000000'};
+  const d=fullData.data;
+  const y0=Math.round(b.y),y1=Math.round(b.y+b.h),xm=Math.round(b.x+b.w/2);
+  let lc=[0,0,0],rc=[0,0,0],n=0;
+  for(let y=y0;y<y1;y++){
+    const L=px(d,Math.max(0,Math.round(b.x)-3),y),R=px(d,Math.min(W-1,Math.round(b.x+b.w)+3),y);
+    lc[0]+=L[0];lc[1]+=L[1];lc[2]+=L[2];rc[0]+=R[0];rc[1]+=R[1];rc[2]+=R[2];n++;
+  }
+  if(!n)n=1;
+  const bg=[Math.round((lc[0]/n+rc[0]/n)/2),Math.round((lc[1]/n+rc[1]/n)/2),Math.round((lc[2]/n+rc[2]/n)/2)];
+  /* fg = pixels inside the box furthest in luminance from bg */
+  let best=null,bd=-1;
+  const step=Math.max(1,Math.floor(Math.min(b.w,b.h)/24));
+  for(let y=y0;y<y1;y+=step)for(let x=Math.round(b.x);x<Math.round(b.x+b.w);x+=step){
+    const c=px(d,x,y),dd=Math.abs(lum(c)-lum(bg));
+    if(dd>bd){bd=dd;best=c;}
+  }
+  const fg=(best&&bd>25)?best:[lum(bg)>128?[20,20,20]:[240,240,240]];
+  const hex=c=>'#'+c.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
+  return{fg:hex(fg),bg:hex(bg)};
+}
+
+/* ---------- panels ---------- */
+function showPanel(which){
+  $('#panel').hidden=!which;
+  $('#boxPanel').hidden=which!=='box';
+  $('#pinPanel').hidden=which!=='pin';
+  if(which==='pin')syncPinPanel();
+}
+function syncPinPanel(){
+  if(!selPin)return;
+  $('#pinText').value=selPin.text;$('#pinColor').value=selPin.color;
+  $('#pinFont').value=selPin.family;$('#pinBold').checked=!!selPin.weight;
+  $('#pinSize').value=selPin.size;$('#pinSpacing').value=selPin.spacing||0;
+}
+$('#boxReplace').addEventListener('click',()=>{
+  const b=boxSel;if(!b)return;
+  const txt=$('#boxText').value.trim();if(!txt){$('#boxText').focus();return;}
+  snap();
+  erases.push(b);
+  const p={x:b.x+b.w/2,y:b.y+b.h/2,text:txt,
+    size:Math.max(10,Math.round(b.h*0.62)),color:b.fg||'#fff',family:'helv',weight:700,spacing:0};
+  pins.push(p);selPin=p;boxSel=null;
+  showPanel('pin');syncPinPanel();render();
+  toast('Replaced ✓ — adjust below, then Export');
+});
+$('#boxCancel').addEventListener('click',()=>{boxSel=null;showPanel(null);render();});
+['pinText','pinFont','pinColor','pinSize','pinSpacing'].forEach(id=>{
+  $('#'+id).addEventListener('input',()=>{
+    if(!selPin)return;
+    selPin.text=$('#pinText').value;selPin.family=$('#pinFont').value;
+    selPin.color=$('#pinColor').value;selPin.size=+$('#pinSize').value;
+    selPin.spacing=+$('#pinSpacing').value;render();
+  });
+});
+$('#pinBold').addEventListener('change',()=>{
+  if(!selPin)return;selPin.weight=$('#pinBold').checked?700:0;render();
+});
+$('#pinDelete').addEventListener('click',()=>{
+  if(!selPin)return;snap();
+  pins=pins.filter(p=>p!==selPin);selPin=null;showPanel(null);render();
+});
+$('#pinDone').addEventListener('click',()=>{selPin=null;showPanel(null);render();});
+
+/* ---------- tools / undo ---------- */
+function setTool(t){tool=t;
+  $('#toolBox').classList.toggle('on',t==='box');
+  $('#toolText').classList.toggle('on',t==='text');
+  $('#hint').textContent=t==='box'
+    ?'Drag a box over the old text (e.g. the seat number), then type the new one.'
+    :'Tap anywhere to add a text label.';}
+$('#toolBox').addEventListener('click',()=>setTool('box'));
+$('#toolText').addEventListener('click',()=>setTool('text'));
+function snap(){hist.push(JSON.stringify({pins,erases}));if(hist.length>40)hist.shift();}
+$('#undoBtn').addEventListener('click',()=>{
+  if(!hist.length){toast('Nothing to undo');return;}
+  const s=JSON.parse(hist.pop());pins=s.pins;erases=s.erases;selPin=null;boxSel=null;
+  showPanel(null);render();toast('Undone');
+});
+$('#newBtn').addEventListener('click',()=>{
+  img=null;pins=[];erases=[];hist=[];selPin=null;boxSel=null;showPanel(null);
+  $('#editor').hidden=true;$('#drop').hidden=false;$('#fileInput').value='';
+});
+
+/* ---------- export ---------- */
+function drawText(ctx,p){
+  ctx.fillStyle=p.color;
+  ctx.font=(p.weight?'700 ':'')+p.size+'px '+(FONTS[p.family]||FONTS.helv);
+  ctx.textBaseline='middle';
+  const chars=[...p.text];
+  if(p.spacing>0){
+    const ws=chars.map(c=>ctx.measureText(c).width);
+    let tw=ws.reduce((a,b)=>a+b,0)+p.spacing*(chars.length-1);
+    let x=p.x-tw/2;ctx.textAlign='left';
+    chars.forEach((c,i)=>{ctx.fillText(c,x,p.y);x+=ws[i]+p.spacing;});
+  }else{ctx.textAlign='center';ctx.fillText(p.text,p.x,p.y);}
+}
+function buildCanvas(){
+  const c=document.createElement('canvas');c.width=W;c.height=H;
+  const ctx=c.getContext('2d');
+  ctx.drawImage(img,0,0);
+  if(fullData&&erases.length){
+    const id=ctx.getImageData(0,0,W,H),d=id.data,src=fullData.data;
+    for(const b of erases){
+      const y0=Math.max(0,Math.round(b.y)),y1=Math.min(H,Math.round(b.y+b.h));
+      for(let y=y0;y<y1;y++){
+        const L=px(src,Math.max(0,Math.round(b.x)-3),y);
+        const R=px(src,Math.min(W-1,Math.round(b.x+b.w)+3),y);
+        for(let x=Math.round(b.x);x<Math.round(b.x+b.w);x++){
+          const t=b.w?(x-Math.round(b.x))/b.w:0,i=(y*W+x)*4;
+          d[i]=L[0]+(R[0]-L[0])*t;d[i+1]=L[1]+(R[1]-L[1])*t;d[i+2]=L[2]+(R[2]-L[2])*t;
+        }
+      }
+    }
+    ctx.putImageData(id,0,0);
+  }
+  for(const p of pins)drawText(ctx,p);
+  return c;
+}
+$('#exportBtn').addEventListener('click',async()=>{
+  if(!img)return;
+  try{
+    const c=buildCanvas();
+    const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+    const name='pass-edited.png';
+    const f=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      await navigator.share({files:[f],title:'Edited pass'});
+      toast('Shared ✓');
+    }else{
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+      document.body.appendChild(a);a.click();a.remove();
+      toast('Saved '+name);
+    }
+  }catch(e){
+    if(e&&e.name==='AbortError')return;
+    toast('Export failed: '+(e.message||e));
+  }
+});
+
+/* test hook (harmless) */
+window.__PE={
+  get pins(){return pins},get erases(){return erases},
+  setBox(x,y,w,h){const b=normBox(x,y,x+w,y+h);const s=sampleBox(b);b.fg=s.fg;b.bg=s.bg;boxSel=b;showPanel('box');},
+  setBoxText(v){$('#boxText').value=v},
+  replace(){ }, /* replaced via button click in tests */
+  buildCanvas,render,layout
+};
+</script>
+</body>
+</html>
